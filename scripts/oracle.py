@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass, field
 import getpass
+from hashlib import sha256
 import io
 import json
 import os
@@ -327,6 +328,10 @@ EXIT SUCCESS ROLLBACK
         if not re.fullmatch(r"[A-Za-z0-9_]{12,64}", self.password):
             raise LauncherError("A valid schema password is required before account setup.")
         tablespace = self.schema + "_DATA"
+        if len(tablespace) > 30:
+            # Oracle limits tablespace identifiers to 30 bytes.
+            suffix = sha256(self.schema.encode("ascii")).hexdigest()[:26].upper()
+            tablespace = "OSB_" + suffix
         datafile = tablespace.lower() + ".dbf"
         body = f"""WHENEVER OSERROR EXIT FAILURE ROLLBACK
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK

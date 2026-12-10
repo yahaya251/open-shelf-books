@@ -3,6 +3,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -82,6 +83,26 @@ class LauncherTest(unittest.TestCase):
         self.assertTrue(any(b'@"db/00_build.sql"' in value for value in payloads))
         self.assertIn("OPEN_SHELF_BUILD=PASS", self.output.getvalue())
         self.assertTrue(all(argv[0] == self.engine for argv, _ in self.calls))
+
+    def test_tablespace_for_long_schema_is_valid_and_stable(self):
+        def tablespace_for(schema):
+            environment = {**self.environment, "OPEN_SHELF_SCHEMA": schema}
+            launcher = self.make_launcher(environment=environment)
+            launcher.password = self.password
+            with patch.object(launcher, "admin", return_value=subprocess.CompletedProcess([], 0, b"")) as admin:
+                launcher.bootstrap()
+            ddl = admin.call_args.args[0]
+            name = re.search(r"CREATE TABLESPACE ([A-Z0-9_]+)", ddl).group(1)
+            self.assertIn(f"DEFAULT TABLESPACE {name} QUOTA 100M ON {name}", ddl)
+            self.assertIn(name.lower() + ".dbf", ddl)
+            self.assertLessEqual(len(name), 30)
+            return name
+
+        self.assertEqual(tablespace_for("OPEN_SHELF_BOOKS"), "OPEN_SHELF_BOOKS_DATA")
+        schema = "OPEN_SHELF_BOOKS_R20261211"
+        long_name = tablespace_for(schema)
+        self.assertEqual(tablespace_for(schema), long_name)
+        self.assertNotEqual(tablespace_for("OPEN_SHELF_BOOKS_R20261212"), long_name)
 
     def test_sp2_failure_and_redaction(self):
         launcher = self.make_launcher()
