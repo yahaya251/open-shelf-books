@@ -355,7 +355,8 @@ EXIT SUCCESS ROLLBACK
 """
         self.checked(self.admin(body), sql=True)
 
-    def app_sql(self, body: str, *, markers: tuple[str, ...] | list[str] = ()) -> str:
+    def app_sql(self, body: str, *, markers: tuple[str, ...] | list[str] = (),
+                show: bool = True, timeout: float = 180) -> str:
         if not re.fullmatch(r"[A-Za-z0-9_]{12,64}", self.password):
             raise LauncherError("A schema password must be supplied before opening an application session.")
         preamble = f"""SET ECHO OFF DEFINE OFF
@@ -372,8 +373,8 @@ END;
         payload = (preamble + body + "\nEXIT SUCCESS ROLLBACK\n").encode("utf-8")
         completed = self.engine_run(["exec", "-i", "--workdir", self.settings.workdir,
             "--env", "NLS_LANG=AMERICAN_AMERICA.AL32UTF8", self.container,
-            "sqlplus", "-s", "-L", "/nolog"], payload)
-        return self.checked(completed, sql=True, markers=markers)
+            "sqlplus", "-s", "-L", "/nolog"], payload, timeout=timeout)
+        return self.checked(completed, sql=True, markers=markers, show=show)
 
     def sql_scripts(self, command: str) -> str:
         body = "\n".join('@"' + name + '"' for name in self.settings.sql[command])

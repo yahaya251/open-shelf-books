@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Circulation Dashboard | Open Shelf Books</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#dashboard">Skip to dashboard</a>
+  <header class="site-header">
+    <div class="site-frame header-content">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Open Shelf Books</span>
+      </div>
+      <div class="header-actions">
+        <p id="connection" class="connection" data-state="checking" role="status">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span id="connection-label">Connecting</span>
+        </p>
+        <button id="refresh-status" type="button" class="button button-header">Refresh status</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="dashboard" class="site-frame dashboard">
+    <section class="overview" aria-labelledby="dashboard-title">
+      <div class="page-heading">
+        <h1 id="dashboard-title">Circulation dashboard</h1>
+        <p>Run four demonstrations against the connected Oracle database.</p>
+      </div>
+      <dl class="db-overview" id="database-overview">
+        <div class="db-field db-schema">
+          <dt>Schema</dt>
+          <dd id="db-schema">—</dd>
+          <span id="db-pdb" class="db-detail"></span>
+        </div>
+        <div class="db-field">
+          <dt>Tables</dt>
+          <dd id="db-tables">—</dd>
+        </div>
+        <div class="db-field">
+          <dt>Foreign keys</dt>
+          <dd id="db-foreign-keys">—</dd>
+        </div>
+        <div class="db-field">
+          <dt>Open loans</dt>
+          <dd id="db-open-loans">—</dd>
+        </div>
+      </dl>
+      <div class="db-details" id="database-details" hidden>
+        <span id="db-version"></span>
+        <span id="db-time"></span>
+      </div>
+      <p id="status-error" class="alert" role="alert" hidden></p>
+    </section>
+
+    <section class="demo" aria-labelledby="demo-title">
+      <h2 id="demo-title" class="section-title">Demonstrations</h2>
+      <div class="tab-list" role="tablist" aria-label="Oracle demonstrations">
+        <button type="button" id="tab-q1" class="demo-tab" role="tab" aria-selected="true" aria-controls="panel-q1" tabindex="0" data-query="Q1">
+          <span class="tab-number">Q1</span><span>Outstanding loans</span>
+        </button>
+        <button type="button" id="tab-q2" class="demo-tab" role="tab" aria-selected="false" aria-controls="panel-q2" tabindex="-1" data-query="Q2">
+          <span class="tab-number">Q2</span><span>Borrowing by title</span>
+        </button>
+        <button type="button" id="tab-q3" class="demo-tab" role="tab" aria-selected="false" aria-controls="panel-q3" tabindex="-1" data-query="Q3">
+          <span class="tab-number">Q3</span><span>Unmet holds</span>
+        </button>
+        <button type="button" id="tab-q4" class="demo-tab" role="tab" aria-selected="false" aria-controls="panel-q4" tabindex="-1" data-query="Q4">
+          <span class="tab-number">Q4</span><span>Return and roll back</span>
+        </button>
+      </div>
+      <div id="query-panels">
+        <section id="panel-q1" role="tabpanel" aria-labelledby="tab-q1" tabindex="0"></section>
+        <section id="panel-q2" role="tabpanel" aria-labelledby="tab-q2" tabindex="0" hidden></section>
+        <section id="panel-q3" role="tabpanel" aria-labelledby="tab-q3" tabindex="0" hidden></section>
+        <section id="panel-q4" role="tabpanel" aria-labelledby="tab-q4" tabindex="0" hidden></section>
+      </div>
+      <noscript><p class="alert">Enable JavaScript to run the Oracle demonstrations.</p></noscript>
+    </section>
+    <p id="announcement" class="sr-only" role="status" aria-atomic="true"></p>
+  </main>
+
+  <template id="query-panel-template">
+    <div class="query-header">
+      <div>
+        <p class="query-kind" data-slot="kind"></p>
+        <h3 data-slot="title"></h3>
+        <p class="query-description" data-slot="description"></p>
+      </div>
+      <button class="button button-primary" data-slot="run" type="button"></button>
+    </div>
+    <p class="alert" data-slot="error" hidden></p>
+    <div class="query-grid">
+      <section class="output-card">
+        <div class="card-header">
+          <h4>Oracle result</h4>
+          <span class="result-summary" data-slot="summary"></span>
+        </div>
+        <div class="empty-state" data-slot="result-empty"></div>
+        <dl class="query-meta" data-slot="meta" hidden></dl>
+        <div class="table-scroll" data-slot="table" tabindex="0" role="region" aria-label="Scrollable Oracle query results" hidden></div>
+        <p class="result-details" data-slot="details" hidden></p>
+      </section>
+      <section class="output-card">
+        <div class="card-header">
+          <h4>SQL executed</h4>
+          <button class="button button-secondary" data-slot="copy" type="button" hidden>Copy SQL</button>
+        </div>
+        <div class="empty-state" data-slot="sql-empty">SQL appears here after execution.</div>
+        <pre class="sql-code" data-slot="sql" tabindex="0" aria-label="Executed SQL" hidden><code></code></pre>
+      </section>
+    </div>
+  </template>
+</body>
+</html>

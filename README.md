@@ -1,6 +1,6 @@
 # Open Shelf Books
 
-An English Oracle database project for physical library circulation: catalogue editions, barcoded copies, membership policies, checkout, return, renewal history, reservations and reports. Its 11 tables and 12 foreign keys use synthetic data. The database API is ready for a separate application to add authentication and a user interface.
+An English Oracle database project for physical library circulation: catalogue editions, barcoded copies, membership policies, checkout, return, renewal history, reservations and reports. Its 11 tables and 12 foreign keys use synthetic data. A local browser dashboard uses the existing database API and queries for the four presentation operations.
 
 ## Start the project
 
@@ -22,6 +22,18 @@ python3 scripts/start_project.py
 ```
 
 Windows uses `py -3` in place of `python3`. [Complete run guide](docs/oracle-workflow.md) · [Original Mac runtime and migration](docs/local-macos.md)
+
+## Open the live Oracle dashboard
+
+Double-click [run_live_demo_macos.command](run_live_demo_macos.command) or [run_live_demo_windows.bat](run_live_demo_windows.bat). From a terminal, the equivalent is:
+
+```sh
+python3 scripts/live_demo.py --prepare --open
+```
+
+Use `py -3` on Windows. The launcher uses the dedicated synthetic `OPEN_SHELF_BOOKS_DEMO` schema by default and asks for its password. `--prepare` starts Oracle and builds the dedicated schema if absent or empty. Omit `--prepare` to use an existing running engine and prepared schema. The server opens at `http://127.0.0.1:8765/` and stops when you press `Ctrl+C` in its terminal. If the port is in use, add `--port 8766`.
+
+Select a tab and press **Run** to send the matching operation to Oracle through SQL*Plus. The page displays the current database identity, server timestamp, SQL and returned rows. Q4 calls the circulation package and displays before, after return and after rollback within a single database session. [Showcase sequence and expected outputs](demo/README.md)
 
 ## Verify and explore
 
@@ -47,7 +59,7 @@ It ends with `SIM_SCENARIO=PASS`. It uses the same tested schema, seed and circu
 | Path | Contents |
 | --- | --- |
 | `db/` | Schema, synthetic fixtures, circulation API, reports, demo and optional scenario |
-| `scripts/` | Portable Oracle CLI and one-click startup |
+| `scripts/` | Portable Oracle CLI, dashboard server and one-click startup |
 | `queries/` | Ready-to-run SQL examples |
 | `tests/` | Offline, Oracle, rollback and concurrency checks |
 | [Schema and ERD](docs/schema.md) | Entities, attributes, keys, relationships and constraints |

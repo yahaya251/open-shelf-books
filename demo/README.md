@@ -1,8 +1,10 @@
 # Oracle demonstration
 
-[Quick start](../README.md#quick-start)
+[Live dashboard startup](../README.md#open-the-live-oracle-dashboard)
 
-Run this after loading the synthetic fixture using the setup instructions.
+Run `python3 scripts/live_demo.py --prepare --open` from the project root (`py -3` on Windows) for a live browser showcase. Open the printed loopback URL, then run Q1 through Q4. The displayed rows come from the current Oracle connection. Q4 runs in one session and restores the fixture automatically. Use a dedicated synthetic schema.
+
+For a console demonstration, first load the synthetic fixture using the setup instructions.
 
 ```sh
 python3 scripts/oracle.py demo

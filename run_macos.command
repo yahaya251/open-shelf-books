@@ -14,7 +14,11 @@ for candidate in "${OPEN_SHELF_PYTHON:-}" /opt/homebrew/bin/python3 /usr/local/b
     fi
 done
 if [ -n "$project_python" ]; then
-    "$project_python" -X utf8 scripts/start_project.py --demo "$@"
+    if [ "${OPEN_SHELF_LIVE_SHOWCASE:-}" = '1' ]; then
+        "$project_python" -X utf8 scripts/live_demo.py --prepare --open "$@"
+    else
+        "$project_python" -X utf8 scripts/start_project.py --demo "$@"
+    fi
     result=$?
 else
     printf '%s\n' 'Install Python 3.10 or newer, then open this file again. See docs/setup.md.'

@@ -2,7 +2,7 @@
 
 [Project overview](../README.md)
 
-This directory contains English source, synthetic fixtures and project documentation. The original Git repository remains private until the owner chooses another visibility. A source export can omit the local runtime and initialize a fresh database on another computer.
+This directory contains English source, synthetic fixtures and project documentation. Review repository visibility before sharing new materials. A source export can omit the local runtime and initialize a fresh database on another computer.
 
 Keep these machine-specific items out of Git and shared archives:
 
@@ -11,6 +11,6 @@ Keep these machine-specific items out of Git and shared archives:
 - Environment files, passwords, private keys and unreviewed console captures.
 - Generated run logs and Python caches.
 
-The supplied `.gitignore` excludes these locations. Review an export's file list before publishing; a plain recursive copy of the whole working directory would still include ignored files. The intended shared files are `db`, `scripts`, `tests`, `queries`, `docs`, `demo`, the two starter files, README and repository configuration files.
+The supplied `.gitignore` excludes these locations. Review an export's file list before publishing; a plain recursive copy of the whole working directory would still include ignored files. The intended shared files are `db`, `scripts`, `tests`, `queries`, `docs`, `demo`, the console and live-dashboard starter files, README and repository configuration files.
 
 The seed people and identifiers are synthetic. The optional scenario uses `example.invalid` addresses and rolls back its rows. Do not replace those fixtures with private records in an export.

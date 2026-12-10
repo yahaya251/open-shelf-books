@@ -229,6 +229,18 @@ SELECT 'OSB_ERRORS='||COUNT(*) FROM user_errors;
     return False
 
 
+def start_runtime(launcher: OracleLauncher, backend: str, local_root: Path | None,
+                  *, open_desktop: bool) -> None:
+    """Start or verify the selected Oracle runtime before opening the project."""
+    if backend == "lima":
+        start_lima(launcher, local_root)
+    elif backend == "external":
+        launcher.require_ready()
+    else:
+        ensure_engine(launcher, backend, open_desktop=open_desktop)
+        launcher.start()
+
+
 def start(args, *, root: Path = ROOT) -> None:
     environment = dict(os.environ)
     add_engine_paths(environment)
@@ -245,13 +257,7 @@ def start(args, *, root: Path = ROOT) -> None:
                                 "this launcher did not stop it.")
         launcher.run("stop")
         return
-    if backend == "lima":
-        start_lima(launcher, local_root)
-    elif backend == "external":
-        launcher.require_ready()
-    else:
-        ensure_engine(launcher, backend, open_desktop=not args.no_desktop)
-        launcher.start()
+    start_runtime(launcher, backend, local_root, open_desktop=not args.no_desktop)
     prepare_schema(launcher)
     if args.verify:
         announce("Running the baseline Oracle verification...")
